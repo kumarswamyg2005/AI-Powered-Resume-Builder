@@ -1,9 +1,11 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { ResumeData, ResumeType } from "../types/resume";
 
 interface ResumeStore {
   resumeData: ResumeData;
   selectedTemplate: ResumeType;
+  lastSaved: number | null;
   setResumeData: (data: Partial<ResumeData>) => void;
   setSelectedTemplate: (template: ResumeType) => void;
   updatePersonalInfo: (info: Partial<ResumeData["personalInfo"]>) => void;
@@ -30,6 +32,7 @@ interface ResumeStore {
   ) => void;
   removeProject: (id: string) => void;
   resetResume: () => void;
+  importResumeData: (data: ResumeData) => void;
 }
 
 const initialState: ResumeData = {
@@ -48,137 +51,173 @@ const initialState: ResumeData = {
   languages: [],
 };
 
-export const useResumeStore = create<ResumeStore>((set) => ({
-  resumeData: initialState,
-  selectedTemplate: "chronological",
-
-  setResumeData: (data) =>
-    set((state) => ({
-      resumeData: { ...state.resumeData, ...data },
-    })),
-
-  setSelectedTemplate: (template) => set({ selectedTemplate: template }),
-
-  updatePersonalInfo: (info) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        personalInfo: { ...state.resumeData.personalInfo, ...info },
-      },
-    })),
-
-  updateSummary: (summary) =>
-    set((state) => ({
-      resumeData: { ...state.resumeData, summary },
-    })),
-
-  addExperience: (experience) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        experience: [...state.resumeData.experience, experience],
-      },
-    })),
-
-  updateExperience: (id, experience) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        experience: state.resumeData.experience.map((exp) =>
-          exp.id === id ? { ...exp, ...experience } : exp,
-        ),
-      },
-    })),
-
-  removeExperience: (id) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        experience: state.resumeData.experience.filter((exp) => exp.id !== id),
-      },
-    })),
-
-  addEducation: (education) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        education: [...state.resumeData.education, education],
-      },
-    })),
-
-  updateEducation: (id, education) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        education: state.resumeData.education.map((edu) =>
-          edu.id === id ? { ...edu, ...education } : edu,
-        ),
-      },
-    })),
-
-  removeEducation: (id) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        education: state.resumeData.education.filter((edu) => edu.id !== id),
-      },
-    })),
-
-  addSkill: (skill) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        skills: [...state.resumeData.skills, skill],
-      },
-    })),
-
-  updateSkill: (id, skill) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        skills: state.resumeData.skills.map((s) =>
-          s.id === id ? { ...s, ...skill } : s,
-        ),
-      },
-    })),
-
-  removeSkill: (id) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        skills: state.resumeData.skills.filter((s) => s.id !== id),
-      },
-    })),
-
-  addProject: (project) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        projects: [...state.resumeData.projects, project],
-      },
-    })),
-
-  updateProject: (id, project) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        projects: state.resumeData.projects.map((p) =>
-          p.id === id ? { ...p, ...project } : p,
-        ),
-      },
-    })),
-
-  removeProject: (id) =>
-    set((state) => ({
-      resumeData: {
-        ...state.resumeData,
-        projects: state.resumeData.projects.filter((p) => p.id !== id),
-      },
-    })),
-
-  resetResume: () =>
-    set({
+export const useResumeStore = create<ResumeStore>()(
+  persist(
+    (set) => ({
       resumeData: initialState,
       selectedTemplate: "chronological",
+      lastSaved: null,
+
+      setResumeData: (data) =>
+        set((state) => ({
+          resumeData: { ...state.resumeData, ...data },
+          lastSaved: Date.now(),
+        })),
+
+      setSelectedTemplate: (template) =>
+        set({ selectedTemplate: template, lastSaved: Date.now() }),
+
+      updatePersonalInfo: (info) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            personalInfo: { ...state.resumeData.personalInfo, ...info },
+          },
+          lastSaved: Date.now(),
+        })),
+
+      updateSummary: (summary) =>
+        set((state) => ({
+          resumeData: { ...state.resumeData, summary },
+          lastSaved: Date.now(),
+        })),
+
+      addExperience: (experience) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            experience: [...state.resumeData.experience, experience],
+          },
+          lastSaved: Date.now(),
+        })),
+
+      updateExperience: (id, experience) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            experience: state.resumeData.experience.map((exp) =>
+              exp.id === id ? { ...exp, ...experience } : exp,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      removeExperience: (id) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            experience: state.resumeData.experience.filter(
+              (exp) => exp.id !== id,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      addEducation: (education) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            education: [...state.resumeData.education, education],
+          },
+          lastSaved: Date.now(),
+        })),
+
+      updateEducation: (id, education) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            education: state.resumeData.education.map((edu) =>
+              edu.id === id ? { ...edu, ...education } : edu,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      removeEducation: (id) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            education: state.resumeData.education.filter(
+              (edu) => edu.id !== id,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      addSkill: (skill) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            skills: [...state.resumeData.skills, skill],
+          },
+          lastSaved: Date.now(),
+        })),
+
+      updateSkill: (id, skill) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            skills: state.resumeData.skills.map((s) =>
+              s.id === id ? { ...s, ...skill } : s,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      removeSkill: (id) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            skills: state.resumeData.skills.filter((s) => s.id !== id),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      addProject: (project) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            projects: [...state.resumeData.projects, project],
+          },
+          lastSaved: Date.now(),
+        })),
+
+      updateProject: (id, project) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            projects: state.resumeData.projects.map((p) =>
+              p.id === id ? { ...p, ...project } : p,
+            ),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      removeProject: (id) =>
+        set((state) => ({
+          resumeData: {
+            ...state.resumeData,
+            projects: state.resumeData.projects.filter((p) => p.id !== id),
+          },
+          lastSaved: Date.now(),
+        })),
+
+      resetResume: () =>
+        set({
+          resumeData: initialState,
+          selectedTemplate: "chronological",
+          lastSaved: null,
+        }),
+
+      importResumeData: (data: ResumeData) =>
+        set({
+          resumeData: data,
+          lastSaved: Date.now(),
+        }),
     }),
-}));
+    {
+      name: "ai-resume-builder-data",
+      version: 1,
+    },
+  ),
+);

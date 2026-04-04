@@ -108,17 +108,23 @@ const PreviewModal = ({
                 className="flex-1 overflow-auto bg-gradient-to-b from-slate-800/30 to-slate-900/30"
                 style={{ scrollbarGutter: "stable" }}
               >
-                <div className="min-h-full flex items-start justify-center p-8">
-                  <motion.div
-                    className="bg-white rounded-xl shadow-2xl"
+                {/* The outer div grows to match the scaled size so scrollbars appear correctly */}
+                <div
+                  className="flex items-start justify-center p-8"
+                  style={{ minHeight: `${zoom}%` }}
+                >
+                  <div
                     style={{
                       transform: `scale(${zoom / 100})`,
                       transformOrigin: "top center",
                       transition: "transform 0.2s ease-out",
+                      // Reserve space proportional to zoom so the scroll area expands
+                      marginBottom: `${zoom - 100}%`,
                     }}
+                    className="bg-white rounded-xl shadow-2xl"
                   >
                     <ResumePreview data={resumeData} templateId={templateId} />
-                  </motion.div>
+                  </div>
                 </div>
               </div>
 

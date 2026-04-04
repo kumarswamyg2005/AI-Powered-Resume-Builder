@@ -8,7 +8,11 @@ import "./App.css";
 function App() {
   return (
     <Router>
-      <div className="min-h-screen animated-bg">
+      <div className="min-h-screen relative z-10">
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <div className="bg-radial-gradient"></div>
+          <div className="bg-noise"></div>
+        </div>
         <Toaster
           position="top-right"
           toastOptions={{

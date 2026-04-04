@@ -1,338 +1,175 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import {
-  Sparkles,
-  Zap,
-  FileText,
-  Download,
-  Brain,
-  Palette,
-  CheckCircle2,
-  ArrowRight,
-  Star,
-  Users,
-  Globe,
-  Shield,
-  Eye,
-} from "lucide-react";
-import { resumeTemplates } from "../data/templates";
-import PreviewModal from "../components/modals/PreviewModal";
-import { getDummyResumeByTemplate } from "../data/dummyResumes";
-import { ResumeType } from "../types/resume";
+import { Sparkles, ArrowRight } from "lucide-react";
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const [previewTemplate, setPreviewTemplate] = useState<ResumeType | null>(
-    null,
-  );
-  const [previewData, setPreviewData] = useState<any>(null);
+  const [role, setRole] = useState("");
+  const [experience, setExperience] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  const handlePreview = (templateId: ResumeType) => {
-    const dummyData = getDummyResumeByTemplate(templateId);
-    setPreviewData(dummyData);
-    setPreviewTemplate(templateId);
+  const handleGenerate = () => {
+    if (!role) return;
+    setIsGenerating(true);
+    // Store role in sessionStorage so TemplatesPage can hint the user
+    if (role) sessionStorage.setItem("target-role", role);
+    if (experience) sessionStorage.setItem("raw-experience", experience);
+    setTimeout(() => {
+      setIsGenerating(false);
+      navigate("/templates");
+    }, 1200);
   };
-
-  const closePreview = () => {
-    setPreviewTemplate(null);
-    setPreviewData(null);
-  };
-
-  const features = [
-    {
-      icon: Brain,
-      title: "AI-Powered Content",
-      description:
-        "Let AI help you write compelling resume content that stands out",
-      color: "from-blue-500 to-cyan-500",
-    },
-    {
-      icon: Palette,
-      title: "Beautiful Templates",
-      description:
-        "5 professional templates designed for different career stages",
-      color: "from-purple-500 to-pink-500",
-    },
-    {
-      icon: Zap,
-      title: "Real-time Preview",
-      description: "See your changes instantly with live preview",
-      color: "from-green-500 to-emerald-500",
-    },
-    {
-      icon: Download,
-      title: "Export to PDF",
-      description: "Download your resume as a high-quality PDF",
-      color: "from-orange-500 to-red-500",
-    },
-    {
-      icon: CheckCircle2,
-      title: "ATS-Friendly",
-      description: "Optimized to pass Applicant Tracking Systems",
-      color: "from-indigo-500 to-purple-500",
-    },
-    {
-      icon: Shield,
-      title: "Privacy First",
-      description: "Your data stays in your browser, completely private",
-      color: "from-pink-500 to-rose-500",
-    },
-  ];
-
-  const stats = [
-    { icon: Users, value: "10K+", label: "Resumes Created" },
-    { icon: Star, value: "4.9/5", label: "User Rating" },
-    { icon: Globe, value: "50+", label: "Countries" },
-  ];
 
   return (
-    <div className="min-h-screen">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 glass-effect border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex items-center space-x-2"
-            >
-              <Sparkles className="w-8 h-8 text-purple-400" />
-              <span className="text-xl font-bold gradient-text">
-                AI Resume Builder
-              </span>
-            </motion.div>
-            <motion.button
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              onClick={() => navigate("/templates")}
-              className="btn-primary"
-            >
-              Get Started
-            </motion.button>
+    <>
+      <nav className="fixed top-0 w-full z-50 px-8 py-6 pointer-events-none">
+        <div className="flex justify-between items-center pointer-events-auto max-w-[1600px] mx-auto">
+          <div
+            className="flex items-center space-x-2 opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
+            onClick={() => navigate("/")}
+          >
+            <Sparkles className="w-5 h-5 text-accent" />
+            <span className="font-sans text-sm font-bold tracking-[0.1em] uppercase text-text">
+              AI Resume Studio
+            </span>
           </div>
+          <button
+            onClick={() => navigate("/templates")}
+            className="editorial-link text-xs uppercase tracking-widest font-bold"
+          >
+            View Library
+          </button>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <h1 className="text-5xl md:text-7xl font-bold mb-6">
-                Create Your
-                <span className="block gradient-text">Perfect Resume</span>
-                <span className="block">with AI</span>
-              </h1>
-            </motion.div>
+      <main className="grid grid-cols-1 lg:grid-cols-[5fr_6fr] min-h-screen p-8 lg:p-16 gap-10 relative z-10 items-center max-w-[1600px] mx-auto">
+        {/* Left Column: Editor & Typography */}
+        <section className="pt-20 lg:pt-0 flex flex-col relative z-10 stagger-in">
+          <div className="w-10 h-0.5 bg-accent mb-10"></div>
+          <span className="eyebrow">Data Extraction</span>
+          <h1 className="text-[clamp(3rem,5vw,4.5rem)] leading-[1.05] tracking-[-0.02em] font-serif mb-6 text-text">
+            Craft your narrative
+            <br />
+            <i className="text-text-muted italic">with intention.</i>
+          </h1>
+          <p className="text-lg text-text-muted mb-16 max-w-[85%] font-light">
+            Enter the foundational details of your tenure. Our intelligence
+            engine refines, translates, and formats it for modern applicant
+            tracking systems.
+          </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-xl md:text-2xl text-white/70 mb-8 max-w-3xl mx-auto"
-            >
-              Build professional, ATS-friendly resumes in minutes with the power
-              of AI. Choose from 5 stunning templates and land your dream job.
-            </motion.p>
+          <div className="bg-surface p-10 rounded-[24px_2px_24px_24px] border border-white/5 shadow-[0_20px_40px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.05)] mb-6 relative overflow-hidden">
+            {/* Dot grid decor inside card */}
+            <div
+              className="absolute top-0 right-0 bottom-0 w-2/5 opacity-10 pointer-events-none"
+              style={{
+                backgroundImage:
+                  "radial-gradient(var(--color-text-muted) 1px, transparent 1px)",
+                backgroundSize: "12px 12px",
+                WebkitMaskImage: "linear-gradient(to left, black, transparent)",
+                maskImage: "linear-gradient(to left, black, transparent)",
+              }}
+            ></div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
-              <button
-                onClick={() => navigate("/templates")}
-                className="btn-primary text-lg px-8 py-4 flex items-center justify-center gap-2"
+            <div className="mb-6 relative z-10">
+              <label
+                htmlFor="role"
+                className="block text-xs uppercase tracking-[0.08em] text-text-muted mb-2 font-sans font-bold"
               >
-                Start Building <ArrowRight className="w-5 h-5" />
-              </button>
-              <button className="btn-secondary text-lg px-8 py-4">
-                View Templates
-              </button>
-            </motion.div>
+                Target Role
+              </label>
+              <input
+                type="text"
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="e.g. Senior Product Designer"
+                className="w-full bg-[#0D1B2A]/50 border border-[#8A9BB0]/20 text-text p-4 rounded-sm transition-all duration-300 outline-none focus:border-accent focus:bg-[#0D1B2A]/80 focus:shadow-[0_0_0_4px_rgba(0,201,167,0.1)]"
+              />
+            </div>
 
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto"
+            <div className="mb-8 relative z-10">
+              <label
+                htmlFor="experience"
+                className="block text-xs uppercase tracking-[0.08em] text-text-muted mb-2 font-sans font-bold"
+              >
+                Raw Experience
+              </label>
+              <textarea
+                id="experience"
+                value={experience}
+                onChange={(e) => setExperience(e.target.value)}
+                rows={3}
+                placeholder="Briefly describe what you did..."
+                className="w-full bg-[#0D1B2A]/50 border border-[#8A9BB0]/20 text-text p-4 rounded-sm transition-all duration-300 outline-none focus:border-accent focus:bg-[#0D1B2A]/80 focus:shadow-[0_0_0_4px_rgba(0,201,167,0.1)] resize-none"
+              ></textarea>
+            </div>
+
+            <button
+              onClick={handleGenerate}
+              className={`btn-primary relative z-10 w-auto inline-flex ${isGenerating ? "opacity-70 pointer-events-none" : ""}`}
             >
-              {stats.map((stat, index) => (
-                <div key={index} className="glass-effect rounded-xl p-6">
-                  <stat.icon className="w-8 h-8 text-purple-400 mx-auto mb-2" />
-                  <div className="text-3xl font-bold gradient-text mb-1">
-                    {stat.value}
-                  </div>
-                  <div className="text-white/60">{stat.label}</div>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="section-title">Why Choose Us?</h2>
-            <p className="text-xl text-white/70">
-              Everything you need to create a standout resume
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-effect rounded-xl p-8 card-hover"
-              >
-                <div
-                  className={`w-14 h-14 rounded-lg bg-gradient-to-r ${feature.color} 
-                               flex items-center justify-center mb-6`}
-                >
-                  <feature.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-2xl font-bold mb-3">{feature.title}</h3>
-                <p className="text-white/70">{feature.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Templates Preview */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="section-title">Resume Templates</h2>
-            <p className="text-xl text-white/70">
-              Choose the perfect template for your career stage
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {resumeTemplates.slice(0, 3).map((template, index) => (
-              <motion.div
-                key={template.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-effect rounded-xl overflow-hidden card-hover"
-              >
-                <div
-                  className={`h-48 bg-gradient-to-br ${template.color} 
-                               flex items-center justify-center cursor-pointer`}
-                  onClick={() => navigate(`/builder/${template.id}`)}
-                >
-                  <FileText className="w-24 h-24 text-white/30" />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-2xl font-bold mb-2">{template.name}</h3>
-                  <p className="text-white/70 mb-4">{template.description}</p>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handlePreview(template.id)}
-                      className="flex-1 py-3 px-4 bg-white/5 hover:bg-white/10 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 border border-white/10"
-                    >
-                      <Eye className="w-4 h-4" />
-                      Preview
-                    </button>
-                    <button
-                      onClick={() => navigate(`/builder/${template.id}`)}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg font-semibold transition-all duration-200 flex items-center justify-center gap-2"
-                    >
-                      Use <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+              <Sparkles className="w-4 h-4" />
+              {isGenerating ? "Refining data..." : "Synthesize Content"}
+            </button>
           </div>
 
-          {/* Preview Modal */}
-          {previewTemplate && previewData && (
-            <PreviewModal
-              isOpen={!!previewTemplate}
-              onClose={closePreview}
-              resumeData={previewData}
-              templateId={previewTemplate}
-            />
-          )}
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
+          <div>
             <button
               onClick={() => navigate("/templates")}
-              className="btn-primary text-lg px-8 py-4"
+              className="editorial-link mt-4"
             >
-              View All Templates
+              Explore Templates Library
+              <ArrowRight className="w-3 h-3 ml-1" />
             </button>
-          </motion.div>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="glass-effect rounded-2xl p-12 text-center glow"
+        {/* Right Preview Canvas */}
+        <section
+          className="relative translate-y-[0] lg:translate-y-16 stagger-in hidden md:block"
+          style={{ animationDelay: "0.4s" }}
+        >
+          <div
+            className="bg-text text-bg min-h-[80vh] rounded-md p-16 shadow-[-20px_40px_80px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.1)] rotate-1 hover:rotate-0 hover:-translate-y-2 transition-all duration-500 relative after:content-[''] after:absolute after:top-0 after:right-0 after:w-10 after:h-10 after:bg-gradient-to-bl after:from-bg after:via-[rgba(0,0,0,0.1)] after:to-[rgba(0,0,0,0.05)] after:rounded-bl-md after:shadow-[-2px_2px_5px_rgba(0,0,0,0.1)] overflow-hidden"
+            style={{
+              clipPath:
+                "polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 0 100%)",
+            }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              Ready to Build Your
-              <span className="block gradient-text">Dream Resume?</span>
-            </h2>
-            <p className="text-xl text-white/70 mb-8">
-              Join thousands of job seekers who have landed their dream jobs
-              with our AI-powered resume builder.
-            </p>
-            <button
-              onClick={() => navigate("/templates")}
-              className="btn-primary text-lg px-12 py-4 flex items-center gap-2 mx-auto"
-            >
-              Start Building Now <Sparkles className="w-5 h-5" />
-            </button>
-          </motion.div>
-        </div>
-      </section>
+            <div className="border-b-2 border-surface/20 pb-4 mb-10">
+              <div className="font-serif text-[2.5rem] text-bg mb-1 leading-none">
+                Jane Doe
+              </div>
+              <div className="font-sans text-surface tracking-[0.05em] uppercase text-[0.85rem] font-bold mt-2">
+                {role || "Product Designer"}
+              </div>
+            </div>
 
-      {/* Footer */}
-      <footer className="py-12 px-4 sm:px-6 lg:px-8 border-t border-white/10">
-        <div className="max-w-7xl mx-auto text-center text-white/60">
-          <p>&copy; 2026 AI Resume Builder. All rights reserved.</p>
-          <p className="mt-2">Built with ❤️ using React, TypeScript, and AI</p>
-        </div>
-      </footer>
-    </div>
+            <div className="mb-10 w-full">
+              <div className="h-3 bg-[#1B2D45]/10 rounded mb-2 w-full"></div>
+              <div className="h-3 bg-[#1B2D45]/10 rounded mb-2 w-[85%]"></div>
+              <div className="h-3 bg-[#1B2D45]/10 rounded w-[60%]"></div>
+            </div>
+
+            <div className="mb-10 w-full">
+              <div className="text-surface font-sans uppercase tracking-wider text-xs font-bold mb-4">
+                Experience
+              </div>
+              <div className="h-3 bg-[#1B2D45]/10 rounded mb-2 w-[85%]"></div>
+              <div className="h-3 bg-[#1B2D45]/10 rounded mb-4 w-[95%]"></div>
+              <div
+                className={`text-[0.875rem] text-[#333] font-sans mt-3 transition-opacity duration-500 ${isGenerating ? "opacity-0" : role ? "opacity-100" : "opacity-0"}`}
+              >
+                Orchestrated end-to-end user experiences, utilizing data-driven
+                insights to elevate retention metrics by 25% while maintaining
+                strict WCAG 2.1 AA accessibility standards.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 };
 

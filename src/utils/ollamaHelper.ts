@@ -130,20 +130,6 @@ Write ONLY the professional summary, nothing else:`;
     summary = generateIntelligentSummary(context);
   }
 
-  // Suggest improvements if info is missing
-  const missing: string[] = [];
-  if (!personalInfo.fullName) missing.push("your full name");
-  if (!personalInfo.email) missing.push("your email");
-  if (!personalInfo.location) missing.push("your location");
-  if (!experience.length) missing.push("work experience");
-  if (!education.length) missing.push("education");
-  if (!skills.length) missing.push("skills");
-  if (!projects.length) missing.push("projects");
-
-  if (missing.length > 0) {
-    summary += `\n\nTip: Add ${missing.join(", ")} for a stronger summary!`;
-  }
-
   return summary;
 };
 
@@ -205,6 +191,32 @@ Generate ONLY the bullet points, one per line, starting with a dash (-). No numb
 };
 
 /**
+ * Parse a user-entered date string into a Date object.
+ * Handles both "YYYY-MM" (ISO) and "Mon YYYY" / "Month YYYY" (text) formats.
+ */
+function parseFlexibleDate(dateStr: string): Date | null {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+
+  // "YYYY-MM" format — append day and treat as local time to avoid UTC offset issues
+  if (/^\d{4}-\d{2}$/.test(trimmed)) {
+    const [year, month] = trimmed.split("-").map(Number);
+    return new Date(year, month - 1, 1);
+  }
+
+  // "Month YYYY" or "Mon YYYY" format (e.g. "June 2020", "Jun 2020")
+  const textMatch = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (textMatch) {
+    const parsed = new Date(`${textMatch[1]} 1, ${textMatch[2]}`);
+    if (!isNaN(parsed.getTime())) return parsed;
+  }
+
+  // Fallback: try native parsing
+  const fallback = new Date(trimmed);
+  return isNaN(fallback.getTime()) ? null : fallback;
+}
+
+/**
  * Build resume context for analysis
  */
 function buildResumeContext(resumeData: ResumeData) {
@@ -213,11 +225,13 @@ function buildResumeContext(resumeData: ResumeData) {
   // Calculate years of experience
   let totalYears = 0;
   experience.forEach((exp) => {
-    const start = new Date(exp.startDate);
-    const end = exp.current ? new Date() : new Date(exp.endDate);
-    const years =
-      (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 365);
-    totalYears += years;
+    const start = parseFlexibleDate(exp.startDate);
+    const end = exp.current ? new Date() : parseFlexibleDate(exp.endDate);
+    if (start && end) {
+      const years =
+        (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 365);
+      if (years > 0) totalYears += years;
+    }
   });
 
   const yearsOfExperience = Math.round(totalYears * 10) / 10;
@@ -230,15 +244,16 @@ function buildResumeContext(resumeData: ResumeData) {
   // Check if user is a student
   if (education.length > 0) {
     const latestEdu = education[0];
-    const gradDate = new Date(latestEdu.graduationDate);
+    const gradDate = parseFlexibleDate(latestEdu.graduationDate);
     const now = new Date();
 
     // If graduation is in the future, they're a current student
-    if (gradDate > now) {
+    if (gradDate && gradDate > now) {
       isStudent = true;
       isCurrentStudent = true;
       careerLevel = "Current Student";
     } else if (
+      gradDate &&
       yearsOfExperience === 0 &&
       now.getTime() - gradDate.getTime() < 2 * 365 * 24 * 60 * 60 * 1000
     ) {

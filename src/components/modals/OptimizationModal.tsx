@@ -13,12 +13,14 @@ interface OptimizationModalProps {
   isOpen: boolean;
   onClose: () => void;
   steps: OptimizationStep[];
+  isRunning?: boolean;
 }
 
 const OptimizationModal = ({
   isOpen,
   onClose,
   steps,
+  isRunning = false,
 }: OptimizationModalProps) => {
   const [currentSteps, setCurrentSteps] = useState(steps);
 
@@ -35,13 +37,13 @@ const OptimizationModal = ({
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
+          {/* Backdrop — not dismissable while running */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+            onClick={isRunning ? undefined : onClose}
+            className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-50 ${isRunning ? "cursor-not-allowed" : "cursor-pointer"}`}
           />
 
           {/* Modal */}
@@ -51,7 +53,6 @@ const OptimizationModal = ({
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={onClose}
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -60,13 +61,15 @@ const OptimizationModal = ({
               {/* Animated Background Gradient */}
               <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-purple-500/10 animate-pulse" />
 
-              {/* Close Button */}
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-10"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              {/* Close Button — hidden while running */}
+              {!isRunning && (
+                <button
+                  onClick={onClose}
+                  className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-10"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
 
               {/* Content */}
               <div className="relative">
